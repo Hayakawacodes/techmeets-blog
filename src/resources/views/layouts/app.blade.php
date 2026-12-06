@@ -12,12 +12,15 @@
         article { border-bottom: 1px solid #ddd; padding: 10px 0; }
         .pagination { display: flex; gap: 8px; list-style: none; padding: 0; }
         input, textarea, select { width: 100%; padding: 6px; margin-bottom: 12px; }
-    </style>
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+   </style>
 </head>
 <body>
     <header>
         <nav>
-            <a href="{{ route('posts.index') }}">ブログ</a>
+             <a href="{{ route('posts.index') }}">ブログ</a>
+            <a href="{{ route('products.index') }}">商品管理</a>
         </nav>
     </header>
 
