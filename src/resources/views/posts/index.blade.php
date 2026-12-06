@@ -1,0 +1,19 @@
+@extends('layouts.app')
+
+@section('title', '投稿一覧')
+
+@section('content')
+    <h1>投稿一覧</h1>
+    <a href="{{ route('posts.create') }}">＋ 新規投稿</a>
+
+    @forelse ($posts as $post)
+        <article>
+            <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
+            <p>{{ $post->category }} ／ {{ $post->created_at->format('Y-m-d H:i') }}</p>
+        </article>
+    @empty
+        <p>投稿はまだありません。</p>
+    @endforelse
+
+    {{ $posts->links('pagination::default') }}
+@endsection

@@ -69,3 +69,88 @@ docker compose exec app php artisan migrate
 | APP_PORT | 80 | Laravel（Nginx） |
 | DB_HOST_PORT | 3306 | MySQL |
 | PMA_PORT | 8080 | phpMyAdmin |
+
+---
+
+# Week 7：ブログシステム
+
+## 機能一覧
+
+### ブログ（/posts）
+- 投稿の一覧表示（5件ずつのページネーション）
+- 投稿の詳細表示
+- 投稿の作成・編集・削除
+- 入力チェック（タイトル必須・255文字以内、内容必須、カテゴリーは「技術・日記・お知らせ」から選択）
+
+### 商品管理（/products）
+- 商品の一覧表示（10件ずつのページネーション）
+- 商品の詳細表示
+- 商品の登録・編集・削除
+- 在庫が0のときは「在庫切れ」と表示
+- 入力チェック（価格・在庫数は0以上の整数）
+
+### イベント予約（/events、/reservations）
+- イベントの一覧・詳細表示
+- イベント詳細ページから予約を作成（名前、メール、人数、日時）
+- 予約の一覧表示とキャンセル
+- 入力チェック（メールの形式、人数は1〜10人、日時は現在より後）
+- テスト用のイベントはシーダーで登録する
+  ```
+  docker compose exec app php artisan db:seed --class=EventSeeder
+  ```
+
+## テーブル定義
+
+### posts（投稿）
+| カラム | 型 | 説明 |
+|---|---|---|
+| id | bigint | ID |
+| title | varchar(255) | タイトル |
+| content | text | 内容 |
+| category | varchar(255) | カテゴリー |
+| created_at / updated_at | timestamp | 作成日時 / 更新日時 |
+
+### products（商品）
+| カラム | 型 | 説明 |
+|---|---|---|
+| id | bigint | ID |
+| name | varchar(255) | 商品名 |
+| price | int unsigned | 価格 |
+| description | text（NULL可） | 説明 |
+| stock | int unsigned | 在庫数（初期値0） |
+| category | varchar(255) | カテゴリー |
+| created_at / updated_at | timestamp | 作成日時 / 更新日時 |
+
+### events（イベント）
+| カラム | 型 | 説明 |
+|---|---|---|
+| id | bigint | ID |
+| title | varchar(255) | イベント名 |
+| location | varchar(255) | 場所 |
+| description | text（NULL可） | 説明 |
+| created_at / updated_at | timestamp | 作成日時 / 更新日時 |
+
+### reservations（予約）
+| カラム | 型 | 説明 |
+|---|---|---|
+| id | bigint | ID |
+| event_id | bigint | イベントID（events.id への外部キー） |
+| name | varchar(255) | 名前 |
+| email | varchar(255) | メールアドレス |
+| people | int unsigned | 人数 |
+| reserved_at | datetime | 予約日時 |
+| created_at / updated_at | timestamp | 作成日時 / 更新日時 |
+
+## スクリーンショット
+
+### 投稿一覧
+![投稿一覧](docs/images/posts.png)
+
+### 商品一覧
+![商品一覧](docs/images/products.png)
+
+### イベント詳細と予約フォーム
+![イベント詳細](docs/images/event-detail.png)
+
+### 予約一覧
+![予約一覧](docs/images/reservations.png)
