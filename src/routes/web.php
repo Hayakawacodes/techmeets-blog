@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
@@ -24,6 +25,10 @@ Route::middleware('auth')->group(function () {
 // ブログ：ログインが必要（作成・保存・編集・更新・削除）
 Route::middleware('auth')->group(function () {
     Route::resource('posts', PostController::class)->except(['index', 'show']);
+
+     // ★コメントの保存と削除（ログインが必要）
+    Route::post('posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
 // ブログ：誰でも見られる（一覧・詳細）

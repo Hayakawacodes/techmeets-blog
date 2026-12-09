@@ -22,4 +22,42 @@
     </form>
 @endif
     <p><a href="{{ route('posts.index') }}">← 一覧に戻る</a></p>
-@endsection
+{{-- ===== コメント欄 ===== --}}
+<h2>コメント（{{ $post->comments->count() }}件）</h2>
+
+{{-- コメント一覧（ログインしていなくても見られる） --}}
+@forelse ($post->comments as $comment)
+    <div>
+        <p>
+            <strong>{{ $comment->user?->name ?? '不明' }}</strong>
+            <small>{{ $comment->created_at->format('Y/m/d H:i') }}</small>
+        </p>
+        <p>{{ $comment->body }}</p>
+
+        {{-- 自分のコメントにだけ削除ボタンを表示 --}}
+        @if (auth()->id() === $comment->user_id)
+            <form action="{{ route('comments.destroy', $comment) }}" method="POST"
+                  onsubmit="return confirm('このコメントを削除しますか？')">
+                @csrf
+                @method('DELETE')
+                <button type="submit">削除</button>
+            </form>
+        @endif
+    </div>
+@empty
+    <p>まだコメントはありません。</p>
+@endforelse
+
+{{-- コメント入力欄（ログインしている人だけ） --}}
+@auth
+    <form action="{{ route('comments.store', $post) }}" method="POST">
+        @csrf
+        <textarea name="body" rows="3">{{ old('body') }}</textarea>
+        @error('body')
+            <p style="color: red">{{ $message }}</p>
+        @enderror
+        <button type="submit">コメントする</button>
+    </form>
+@else
+    <p><a href="{{ route('login') }}">ログイン</a>するとコメントを書き込めます。</p>
+    @endsection

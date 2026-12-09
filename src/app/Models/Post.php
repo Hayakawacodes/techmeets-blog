@@ -11,6 +11,11 @@ class Post extends Model
 
     // この投稿を書いたユーザー（投稿は1人のユーザーに属する）
     public function user()
+    // この投稿に付いているコメント
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
     {
         return $this->belongsTo(User::class);
     }

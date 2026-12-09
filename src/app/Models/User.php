@@ -12,10 +12,15 @@ class User extends Authenticatable
 {
      // このユーザーが書いた投稿（ユーザーはたくさんの投稿を持つ）
     public function posts()
+     // このユーザーが書いたコメント
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
     {
         return $this->hasMany(Post::class);
     }
-    
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
