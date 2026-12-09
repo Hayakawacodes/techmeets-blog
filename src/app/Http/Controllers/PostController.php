@@ -37,6 +37,7 @@ class PostController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules());
+        $validated['user_id'] = auth()->id();
         Post::create($validated);
         return redirect()->route('posts.index')->with('success', '投稿を作成しました');
     }
@@ -50,12 +51,22 @@ class PostController extends Controller
     // 編集画面
     public function edit(Post $post)
     {
+         // ★投稿者とログインユーザーが違う場合は403エラー
+        if ($post->user_id !== auth()->id()) {
+            abort(403, 'この操作は許可されていません');
+        }
+        
         return view('posts.edit', ['post' => $post, 'categories' => self::CATEGORIES]);
     }
 
     // 更新
     public function update(Request $request, Post $post)
     {
+        // ★投稿者とログインユーザーが違う場合は403エラー
+        if ($post->user_id !== auth()->id()) {
+            abort(403, 'この操作は許可されていません');
+        }
+
         $validated = $request->validate($this->rules());
         $post->update($validated);
         return redirect()->route('posts.show', $post)->with('success', '投稿を更新しました');
@@ -64,6 +75,11 @@ class PostController extends Controller
     // 削除
     public function destroy(Post $post)
     {
+         // ★投稿者とログインユーザーが違う場合は403エラー
+        if ($post->user_id !== auth()->id()) {
+            abort(403, 'この操作は許可されていません');
+        }
+
         $post->delete();
         return redirect()->route('posts.index')->with('success', '投稿を削除しました');
     }
