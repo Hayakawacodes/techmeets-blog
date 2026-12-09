@@ -1,37 +1,36 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') | techmeets-blog</title>
-    <style>
-        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
-        nav a { margin-right: 16px; }
-        .flash { background: #e6f7e6; padding: 10px; }
-        .error { color: #c00; }
-        article { border-bottom: 1px solid #ddd; padding: 10px 0; }
-        .pagination { display: flex; gap: 8px; list-style: none; padding: 0; }
-        input, textarea, select { width: 100%; padding: 6px; margin-bottom: 12px; }
-        table { width: 100%; border-collapse: collapse; margin: 12px 0; }
-        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
-   </style>
-</head>
-<body>
-    <header>
-        <nav>
-             <a href="{{ route('posts.index') }}">ブログ</a>
-            <a href="{{ route('products.index') }}">商品管理</a>
-            <a href="{{ route('events.index') }}">イベント</a>
-            <a href="{{ route('reservations.index') }}">予約一覧</a>
-        </nav>
-    </header>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <main>
-        @if (session('success'))
-            <p class="flash">{{ session('success') }}</p>
-        @endif
+        <title>{{ config('app.name', 'Laravel') }}</title>
 
-        @yield('content')
-    </main>
-</body>
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+
+        <!-- Scripts -->
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    </head>
+    <body class="font-sans antialiased">
+        <div class="min-h-screen bg-gray-100">
+            @include('layouts.navigation')
+
+            <!-- Page Heading -->
+            @isset($header)
+                <header class="bg-white shadow">
+                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                        {{ $header }}
+                    </div>
+                </header>
+            @endisset
+
+            <!-- Page Content -->
+            <main>
+                {{ $slot }}
+            </main>
+        </div>
+    </body>
 </html>

@@ -1,25 +1,48 @@
 <?php
 
-use App\Http\Controllers\EventController;
-use App\Http\Controllers\PostController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-// ブログ
-Route::resource('posts', PostController::class);
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
-// 商品管理
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// ブログ：ログインが必要（作成・保存・編集・更新・削除）
+Route::middleware('auth')->group(function () {
+    Route::resource('posts', PostController::class)->except(['index', 'show']);
+
+     // ★コメントの保存と削除（ログインが必要）
+    Route::post('posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+});
+
+// ブログ：誰でも見られる（一覧・詳細）
+Route::resource('posts', PostController::class)->only(['index', 'show']);
+
+// ★ 商品管理
 Route::resource('products', ProductController::class);
 
-// イベント（一覧と詳細だけ）
+// ★ イベント（一覧と詳細だけ）
 Route::resource('events', EventController::class)->only(['index', 'show']);
 
-// 予約
+// ★ 予約
 Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
 Route::post('events/{event}/reservations', [ReservationController::class, 'store'])->name('reservations.store');
 Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+
+require __DIR__.'/auth.php';
