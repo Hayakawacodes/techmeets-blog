@@ -30,7 +30,20 @@
         @if (session('success'))
             <p class="flash">{{ session('success') }}</p>
         @endif
+<nav>
+    @auth
+        <span>{{ auth()->user()->name }} さん</span>
+        <a href="{{ route('dashboard') }}">ダッシュボード</a>
 
+        <form action="{{ route('logout') }}" method="POST" style="display:inline">
+            @csrf
+            <button type="submit">ログアウト</button>
+        </form>
+    @else
+        <a href="{{ route('login') }}">ログイン</a>
+        <a href="{{ route('register') }}">ユーザー登録</a>
+    @endauth
+</nav>
         @yield('content')
     </main>
 </body>
