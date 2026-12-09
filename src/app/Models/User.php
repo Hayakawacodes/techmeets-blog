@@ -3,25 +3,13 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-     // このユーザーが書いた投稿（ユーザーはたくさんの投稿を持つ）
-    public function posts()
-     // このユーザーが書いたコメント
-    public function comments()
-    {
-        return $this->hasMany(Comment::class);
-    }
-    {
-        return $this->hasMany(Post::class);
-    }
-
-    /** @use HasFactory<UserFactory> */
+    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
     /**
@@ -56,5 +44,17 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // ★このユーザーが書いた投稿（ユーザーはたくさんの投稿を持つ）
+    public function posts()
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    // ★このユーザーが書いたコメント
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
     }
 }

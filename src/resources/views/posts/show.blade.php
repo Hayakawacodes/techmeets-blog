@@ -60,4 +60,5 @@
     </form>
 @else
     <p><a href="{{ route('login') }}">ログイン</a>するとコメントを書き込めます。</p>
-    @endsection
+@endauth
+@endsection

@@ -45,6 +45,8 @@ class PostController extends Controller
     // 詳細
     public function show(Post $post)
     {
+         $post->load('comments.user');   // ★コメントと、その書き込んだ人をまとめて読み込む
+
         return view('posts.show', compact('post'));
     }
 
@@ -55,7 +57,7 @@ class PostController extends Controller
         if ($post->user_id !== auth()->id()) {
             abort(403, 'この操作は許可されていません');
         }
-        
+
         return view('posts.edit', ['post' => $post, 'categories' => self::CATEGORIES]);
     }
 
