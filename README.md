@@ -154,3 +154,78 @@ docker compose exec app php artisan migrate
 
 ### 予約一覧
 ![予約一覧](docs/images/reservations.png)
+
+## Week 8 で追加した機能
+
+### 機能一覧
+- ユーザー登録・ログイン・ログアウト（Laravel Breeze）
+- ブログ投稿
+  - 一覧・詳細はログインしていなくても閲覧可能
+  - 投稿の作成はログインユーザーのみ
+  - 編集・削除は投稿者本人のみ（他人の投稿は403）
+  - 投稿者名を表示
+- コメント機能
+  - 投稿詳細ページにコメント一覧を表示（誰でも閲覧可能）
+  - コメントの書き込みはログインユーザーのみ
+  - 自分のコメントのみ削除可能
+
+### 追加したテーブル
+| テーブル | カラム | 説明 |
+|---|---|---|
+| posts | user_id | 投稿者のID（users.id への外部キー） |
+| comments | id | コメントID |
+| comments | post_id | コメント先の投稿ID（posts.id への外部キー） |
+| comments | user_id | コメントしたユーザーのID（users.id への外部キー） |
+| comments | body | コメント本文 |
+| comments | created_at / updated_at | 作成日時・更新日時 |
+
+## セットアップ手順
+
+### 必要なもの
+- Docker Desktop
+- Node.js（npm）
+- Git
+
+### 手順
+
+1. リポジトリをクローンする
+
+   ```bash
+   git clone https://github.com/Hayakawacodes/techmeets-blog.git
+   cd techmeets-blog
+   ```
+
+2. 環境設定ファイルを作成する
+
+   ```bash
+   cp src/.env.example src/.env
+   ```
+
+3. コンテナを起動する
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. PHP のパッケージをインストールし、アプリケーションキーを作成する
+
+   ```bash
+   docker compose exec app composer install
+   docker compose exec app php artisan key:generate
+   ```
+
+5. テーブルを作成する
+
+   ```bash
+   docker compose exec app php artisan migrate
+   ```
+
+6. フロントエンドのパッケージをインストールしてビルドする（ホストPCの `src` フォルダで実行）
+
+   ```bash
+   cd src
+   npm install
+   npm run dev
+   ```
+
+7. ブラウザで http://localhost/posts を開く
