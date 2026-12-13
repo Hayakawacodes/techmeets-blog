@@ -23,6 +23,9 @@
             <a href="{{ route('products.index') }}">商品管理</a>
             <a href="{{ route('events.index') }}">イベント</a>
             <a href="{{ route('reservations.index') }}">予約一覧</a>
+            @auth
+                <a href="{{ route('tasks.index') }}">タスク</a>
+            @endauth
         </nav>
     </header>
 
