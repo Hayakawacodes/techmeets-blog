@@ -47,9 +47,11 @@ Route::resource('products', ProductController::class);
 // ★ イベント（一覧と詳細だけ）
 Route::resource('events', EventController::class)->only(['index', 'show']);
 
-// ★ 予約
-Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
-Route::post('events/{event}/reservations', [ReservationController::class, 'store'])->name('reservations.store');
-Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+// ★ 予約（ログインが必要）
+Route::middleware('auth')->group(function () {
+    Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::post('events/{event}/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+});
 
 require __DIR__.'/auth.php';
