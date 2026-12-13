@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class PostController extends Controller
 {
@@ -53,10 +54,8 @@ class PostController extends Controller
     // 編集画面
     public function edit(Post $post)
     {
-         // ★投稿者とログインユーザーが違う場合は403エラー
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
+        // ★PostPolicy の update で判定（投稿者本人でなければ403エラー）
+        Gate::authorize('update', $post);
 
         return view('posts.edit', ['post' => $post, 'categories' => self::CATEGORIES]);
     }
@@ -64,10 +63,8 @@ class PostController extends Controller
     // 更新
     public function update(Request $request, Post $post)
     {
-        // ★投稿者とログインユーザーが違う場合は403エラー
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
+        // ★PostPolicy の update で判定（投稿者本人でなければ403エラー）
+        Gate::authorize('update', $post);
 
         $validated = $request->validate($this->rules());
         $post->update($validated);
@@ -77,10 +74,8 @@ class PostController extends Controller
     // 削除
     public function destroy(Post $post)
     {
-         // ★投稿者とログインユーザーが違う場合は403エラー
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
+        // ★PostPolicy の delete で判定（投稿者本人でなければ403エラー）
+        Gate::authorize('delete', $post);
 
         $post->delete();
         return redirect()->route('posts.index')->with('success', '投稿を削除しました');
