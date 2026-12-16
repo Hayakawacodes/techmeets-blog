@@ -1,0 +1,19 @@
+/* 画面全体で共通のスタイル */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #333;
+  background: #fff;
+  font-family: sans-serif;
+  line-height: 1.6;
+}
+
+/* 中身を中央に寄せる（中の要素は上から順に縦に並ぶ） */
+#app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}

@@ -229,3 +229,35 @@ docker compose exec app php artisan migrate
    ```
 
 7. ブラウザで http://localhost/posts を開く
+
+## Week 10 で追加した機能
+
+投稿の API と、それを呼び出す Vue.js のフロントエンド（`my-frontend/`）を追加した。
+
+| メソッド | URL | 内容 |
+|---|---|---|
+| GET | /api/posts | 投稿一覧（新しい順に5件ずつ） |
+| GET | /api/posts/{id} | 投稿1件 |
+| POST | /api/posts | 投稿の作成（テスト用ユーザー `test@example.com` の投稿、カテゴリーは「日記」で保存） |
+
+### フロントエンドの動かし方
+
+1. テスト用ユーザーを作る
+
+   ```bash
+   docker compose exec app php artisan db:seed
+   ```
+
+2. フロントエンドを起動する（ホストPCで実行）
+
+   ```bash
+   cd my-frontend
+   npm install
+   npm run dev
+   ```
+
+3. ブラウザで http://localhost:5173 を開く
+
+### コンポーネントをこの単位で分けた理由
+
+一覧表示とフォームと投稿一件分の表示を分けたのは、役割と変更する理由が異なるからだ。それぞれ、一覧はAPIからの取得やエラーの状態を表示し、フォームは入力されたデータの処理を担当し、投稿はpropsで受け取った投稿を表示するという役割がある。また、これらを分けることにより、見た目や項目を増やしたいとき、その部分だけを直せば変更することができ、投稿の表示は他の画面でも利用できるためである。
