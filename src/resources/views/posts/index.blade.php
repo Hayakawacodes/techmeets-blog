@@ -12,6 +12,10 @@
         <article>
             <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
             <p>{{ $post->category }} ／ {{ $post->created_at->format('Y-m-d H:i') }}</p>
+            {{-- 画像があれば小さく表示 --}}
+            @if ($post->image_path)
+                <img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" style="max-width: 200px;">
+            @endif
         </article>
     @empty
         <p>投稿はまだありません。</p>

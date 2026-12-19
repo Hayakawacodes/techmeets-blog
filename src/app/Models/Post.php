@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
 {
     // フォームから保存してよい項目
-    protected $fillable = ['title', 'content', 'category', 'user_id'];
+    protected $fillable = ['title', 'content', 'category', 'user_id', 'image_path'];
 
     // この投稿を書いたユーザー（投稿は1人のユーザーに属する）
     public function user()
@@ -19,5 +20,16 @@ class Post extends Model
     public function comments()
     {
         return $this->hasMany(Comment::class);
+    }
+
+    // 画像を表示するためのURL（画像がなければ null）
+    // バケットは非公開なので url() では見られない。30分だけ有効な署名付きURLを作る
+    public function imageUrl(): ?string
+    {
+        if (! $this->image_path) {
+            return null;
+        }
+
+        return Storage::disk('s3')->temporaryUrl($this->image_path, now()->addMinutes(30));
     }
 }
