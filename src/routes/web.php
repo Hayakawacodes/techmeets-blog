@@ -6,6 +6,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,6 +32,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
 
+// ★ タスク管理：すべてログインが必要（詳細ページはなし）
+Route::middleware('auth')->group(function () {
+    Route::resource('tasks', TaskController::class)->except(['show']);
+    Route::patch('tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
+});
+
 // ブログ：誰でも見られる（一覧・詳細）
 Route::resource('posts', PostController::class)->only(['index', 'show']);
 
@@ -40,9 +47,11 @@ Route::resource('products', ProductController::class);
 // ★ イベント（一覧と詳細だけ）
 Route::resource('events', EventController::class)->only(['index', 'show']);
 
-// ★ 予約
-Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
-Route::post('events/{event}/reservations', [ReservationController::class, 'store'])->name('reservations.store');
-Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+// ★ 予約（ログインが必要）
+Route::middleware('auth')->group(function () {
+    Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::post('events/{event}/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::delete('reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
+});
 
 require __DIR__.'/auth.php';

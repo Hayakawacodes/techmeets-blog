@@ -9,6 +9,10 @@
 
     <h2>このイベントを予約する</h2>
 
+    @guest
+        {{-- 予約はログイン必須なので、ログインしていない人にはフォームの代わりに案内を出す --}}
+        <p>予約するには<a href="{{ route('login') }}">ログイン</a>してください。</p>
+    @else
     @if ($errors->any())
         <ul class="error">
             @foreach ($errors->all() as $error)
@@ -34,6 +38,7 @@
 
         <button type="submit">予約する</button>
     </form>
+    @endguest
 
     <p><a href="{{ route('events.index') }}">← イベント一覧に戻る</a></p>
 @endsection

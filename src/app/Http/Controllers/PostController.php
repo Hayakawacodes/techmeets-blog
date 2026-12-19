@@ -3,12 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Repositories\PostRepository;
+use App\Services\PostService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class PostController extends Controller
 {
     // 選べるカテゴリー
     private const CATEGORIES = ['技術', '日記', 'お知らせ'];
+
+    // Repository（DB操作）と Service（作成・更新・削除）を Laravel が自動で渡してくれる
+    public function __construct(
+        private PostRepository $postRepository,
+        private PostService $postService
+    ) {
+    }
 
     // 入力チェックのルール（作成・編集で共通）
     private function rules(): array
@@ -23,7 +33,7 @@ class PostController extends Controller
     // 一覧（新しい順に5件ずつ）
     public function index()
     {
-        $posts = Post::latest()->paginate(5);
+        $posts = $this->postRepository->paginate();
         return view('posts.index', compact('posts'));
     }
 
@@ -37,26 +47,23 @@ class PostController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules());
-        $validated['user_id'] = auth()->id();
-        Post::create($validated);
+        $this->postService->createPost($validated, auth()->id());
         return redirect()->route('posts.index')->with('success', '投稿を作成しました');
     }
 
-    // 詳細
-    public function show(Post $post)
+    // 詳細（コメントと、その書き込んだ人もまとめて読み込む）
+    // ★ここだけ Post ではなく ID を受け取る（Repository で1回だけ取得するため）
+    public function show(string $post)
     {
-         $post->load('comments.user');   // ★コメントと、その書き込んだ人をまとめて読み込む
-
+        $post = $this->postRepository->findWithComments((int) $post);
         return view('posts.show', compact('post'));
     }
 
     // 編集画面
     public function edit(Post $post)
     {
-         // ★投稿者とログインユーザーが違う場合は403エラー
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
+        // ★PostPolicy の update で判定（投稿者本人でなければ403エラー）
+        Gate::authorize('update', $post);
 
         return view('posts.edit', ['post' => $post, 'categories' => self::CATEGORIES]);
     }
@@ -64,25 +71,21 @@ class PostController extends Controller
     // 更新
     public function update(Request $request, Post $post)
     {
-        // ★投稿者とログインユーザーが違う場合は403エラー
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
+        // ★PostPolicy の update で判定（投稿者本人でなければ403エラー）
+        Gate::authorize('update', $post);
 
         $validated = $request->validate($this->rules());
-        $post->update($validated);
+        $this->postService->updatePost($post, $validated);
         return redirect()->route('posts.show', $post)->with('success', '投稿を更新しました');
     }
 
     // 削除
     public function destroy(Post $post)
     {
-         // ★投稿者とログインユーザーが違う場合は403エラー
-        if ($post->user_id !== auth()->id()) {
-            abort(403, 'この操作は許可されていません');
-        }
+        // ★PostPolicy の delete で判定（投稿者本人でなければ403エラー）
+        Gate::authorize('delete', $post);
 
-        $post->delete();
+        $this->postService->deletePost($post);
         return redirect()->route('posts.index')->with('success', '投稿を削除しました');
     }
 }

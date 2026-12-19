@@ -8,19 +8,20 @@
 
     <div>{!! nl2br(e($post->content)) !!}</div>
 
-    @if (auth()->id() === $post->user_id)
+    @can('update', $post)
     <p>
         <a href="{{ route('posts.edit', $post) }}">編集する</a>
-    
     </p>
+    @endcan
 
+    @can('delete', $post)
     <form action="{{ route('posts.destroy', $post) }}" method="POST"
           onsubmit="return confirm('本当に削除しますか？');">
         @csrf
         @method('DELETE')
         <button type="submit">削除する</button>
     </form>
-@endif
+    @endcan
     <p><a href="{{ route('posts.index') }}">← 一覧に戻る</a></p>
 {{-- ===== コメント欄 ===== --}}
 <h2>コメント（{{ $post->comments->count() }}件）</h2>
