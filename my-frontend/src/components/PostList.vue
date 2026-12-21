@@ -19,7 +19,7 @@ const error = ref(false)
 
 onMounted(async () => {
   try {
-    const response = await axios.get('http://localhost:80/api/posts')
+    const response = await axios.get('http://localhost:80/api/v1/posts')
     posts.value = response.data.data  // APIリソースは data キーに入る
   } catch (e) {
     error.value = true
