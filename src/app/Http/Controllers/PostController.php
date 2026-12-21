@@ -27,6 +27,8 @@ class PostController extends Controller
             'title'    => 'required|max:255',
             'content'  => 'required',
             'category' => 'required|in:' . implode(',', self::CATEGORIES),
+            // 画像は任意。画像ファイルだけ・2MB（2048KB）まで
+            'image'    => 'nullable|image|max:2048',
         ];
     }
 
@@ -47,7 +49,8 @@ class PostController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate($this->rules());
-        $this->postService->createPost($validated, auth()->id());
+        // 画像ファイル（選ばれていなければ null）も一緒に Service に渡す。S3への保存は Service が行う
+        $this->postService->createPost($validated, auth()->id(), $request->file('image'));
         return redirect()->route('posts.index')->with('success', '投稿を作成しました');
     }
 
@@ -75,7 +78,8 @@ class PostController extends Controller
         Gate::authorize('update', $post);
 
         $validated = $request->validate($this->rules());
-        $this->postService->updatePost($post, $validated);
+        // 新しい画像が選ばれていれば Service が S3 に保存し、古い画像を削除する
+        $this->postService->updatePost($post, $validated, $request->file('image'));
         return redirect()->route('posts.show', $post)->with('success', '投稿を更新しました');
     }
 

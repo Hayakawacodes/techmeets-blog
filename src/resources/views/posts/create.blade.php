@@ -13,7 +13,8 @@
         </ul>
     @endif
 
-    <form action="{{ route('posts.store') }}" method="POST">
+    {{-- enctype="multipart/form-data" がないとファイルが送られない --}}
+    <form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <label>タイトル</label>
@@ -29,6 +30,9 @@
 
         <label>内容</label>
         <textarea name="content" rows="8">{{ old('content') }}</textarea>
+
+        <label>画像（任意・2MBまで）</label>
+        <input type="file" name="image" accept="image/*">
 
         <button type="submit">投稿する</button>
     </form>

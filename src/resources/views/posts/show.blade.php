@@ -6,6 +6,11 @@
     <p>投稿者：{{ $post->user?->name ?? '不明' }}</p>
     <p>{{ $post->category }} ／ {{ $post->created_at->format('Y-m-d H:i') }}</p>
 
+    {{-- 画像があれば表示（30分だけ有効なURL） --}}
+    @if ($post->image_path)
+        <p><img src="{{ $post->imageUrl() }}" alt="{{ $post->title }}" style="max-width: 100%;"></p>
+    @endif
+
     <div>{!! nl2br(e($post->content)) !!}</div>
 
     @can('update', $post)
