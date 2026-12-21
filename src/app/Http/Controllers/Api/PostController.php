@@ -19,6 +19,9 @@ class PostController extends Controller
     public function index()
     {
         $posts = $this->postRepository->paginate();
+        // 投稿者をまとめて1回で読み込む（1件ずつ取りに行く N+1 問題を防ぐ）
+        $posts->load('user');
+
         return PostResource::collection($posts);
     }
 
