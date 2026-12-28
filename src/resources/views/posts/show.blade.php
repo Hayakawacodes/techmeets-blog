@@ -13,6 +13,18 @@
 
     <div>{!! nl2br(e($post->content)) !!}</div>
 
+    {{-- 応援ボタン（ログインしている人だけ）。押すと Stripe の決済ページへ移動する --}}
+    @auth
+    <form action="{{ route('supports.create', $post) }}" method="POST">
+        @csrf
+        <button type="submit">この記事の書き手を応援する（500円）</button>
+    </form>
+    {{-- 決済でエラーが起きたときのメッセージ --}}
+    @error('payment')
+        <p class="error">{{ $message }}</p>
+    @enderror
+    @endauth
+
     @can('update', $post)
     <p>
         <a href="{{ route('posts.edit', $post) }}">編集する</a>

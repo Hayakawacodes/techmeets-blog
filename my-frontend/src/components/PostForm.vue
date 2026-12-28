@@ -15,7 +15,7 @@ const form = ref({ title: '', content: '' })
 
 async function createPost() {
   try {
-    const response = await axios.post('http://localhost:80/api/posts', form.value)
+    const response = await axios.post('http://localhost:80/api/v1/posts', form.value)
     emit('created', response.data.data)  // 親コンポーネントに通知
     form.value = { title: '', content: '' }  // フォームをリセット
   } catch (e) {

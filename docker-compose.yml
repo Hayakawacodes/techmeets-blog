@@ -33,5 +33,11 @@ services:
     depends_on:
       - db
 
+  # 開発用のメール受信箱（http://localhost:8025 で見る）
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
 volumes:
   db-data:

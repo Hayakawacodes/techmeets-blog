@@ -236,9 +236,9 @@ docker compose exec app php artisan migrate
 
 | メソッド | URL | 内容 |
 |---|---|---|
-| GET | /api/posts | 投稿一覧（新しい順に5件ずつ） |
-| GET | /api/posts/{id} | 投稿1件 |
-| POST | /api/posts | 投稿の作成（テスト用ユーザー `test@example.com` の投稿、カテゴリーは「日記」で保存） |
+| GET | /api/v1/posts | 投稿一覧（新しい順に5件ずつ） |
+| GET | /api/v1/posts/{id} | 投稿1件 |
+| POST | /api/v1/posts | 投稿の作成（テスト用ユーザー `test@example.com` の投稿、カテゴリーは「日記」で保存） |
 
 ### フロントエンドの動かし方
 

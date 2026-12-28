@@ -15,7 +15,8 @@ class PostResource extends JsonResource
             'user'       => [
                 'name' => $this->user->name,   // 投稿者の名前（パスワードやメールアドレスは返さない）
             ],
-            'created_at' => $this->created_at->toDateString(),
+            'image_url'  => $this->imageUrl(), // 画像のURL（30分だけ有効）。画像がなければ null
+            'created_at' => $this->created_at->toISOString(), // ISO 8601（世界標準時）。例：2026-12-16T03:00:00.000000Z
         ];
     }
 }

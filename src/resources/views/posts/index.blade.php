@@ -4,6 +4,10 @@
 
 @section('content')
     <h1>投稿一覧</h1>
+    {{-- 決済の結果を確認できなかったときのメッセージ --}}
+    @error('payment')
+        <p class="error">{{ $message }}</p>
+    @enderror
  @auth
     <a href="{{ route('posts.create') }}">＋ 新規投稿</a>
 @endauth

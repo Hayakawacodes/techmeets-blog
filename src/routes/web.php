@@ -6,6 +6,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SupportController;
 use App\Http\Controllers\TaskController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,10 @@ Route::middleware('auth')->group(function () {
      // ★コメントの保存と削除（ログインが必要）
     Route::post('posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    // ★応援（投げ銭）：決済ページへ移動・決済後の完了ページ
+    Route::post('/posts/{post}/support', [SupportController::class, 'create'])->name('supports.create');
+    Route::get('/supports/success', [SupportController::class, 'success'])->name('supports.success');
 });
 
 // ★ タスク管理：すべてログインが必要（詳細ページはなし）
