@@ -14,7 +14,7 @@
     <div>{!! nl2br(e($post->content)) !!}</div>
 
     {{-- いいねの数（誰でも見られる）と、ボタン（ログインしている人だけ） --}}
-    <p>いいね {{ $post->likedUsers()->count() }}</p>
+    <p>いいね {{ $post->liked_users_count }}</p>
     @auth
     <form action="{{ route('likes.toggle', $post) }}" method="POST">
         @csrf

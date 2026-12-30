@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class LikeTest extends TestCase
@@ -74,5 +76,45 @@ class LikeTest extends TestCase
         // 検証
         $response->assertRedirect(route('login'));
         $this->assertDatabaseCount('likes', 0);
+    }
+
+    public function test_database_rejects_duplicate_like()
+    {
+        // 準備（1件目のいいねを、likes テーブルに直接保存しておく）
+        $like = [
+            'user_id' => User::factory()->create()->id,
+            'post_id' => Post::factory()->create()->id,
+        ];
+        DB::table('likes')->insert($like);
+        $exception = null;
+
+        // 実行（同じ組み合わせをもう一度保存する。例外の後に件数も確認したいので、ここで受け止める）
+        try {
+            DB::table('likes')->insert($like);
+        } catch (UniqueConstraintViolationException $e) {
+            $exception = $e;
+        }
+
+        // 検証
+        $this->assertNotNull($exception, '重複したいいねがDBに拒否されませんでした');
+        $this->assertDatabaseCount('likes', 1);
+    }
+
+    public function test_likes_are_deleted_when_post_is_deleted()
+    {
+        // 準備（消す投稿と、残す投稿の両方にいいねを付けておく）
+        $user = User::factory()->create();
+        $post = Post::factory()->create();
+        $otherPost = Post::factory()->create();
+        $post->likedUsers()->attach($user);
+        $otherPost->likedUsers()->attach($user);
+        $this->assertDatabaseCount('likes', 2);
+
+        // 実行
+        $post->delete();
+
+        // 検証
+        $this->assertDatabaseMissing('likes', ['post_id' => $post->id]);
+        $this->assertDatabaseHas('likes', ['post_id' => $otherPost->id]);
     }
 }

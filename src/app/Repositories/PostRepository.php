@@ -28,9 +28,12 @@ class PostRepository
     }
 
     // 1件取得＋コメントとその書き込んだ人もまとめて読み込む（詳細画面用。見つからなければ404）
+    // いいねの数も一緒に数える（liked_users_count で使える）
     public function findWithComments(int $id): Post
     {
-        return Post::with('comments.user')->findOrFail($id);
+        return Post::with('comments.user')
+            ->withCount('likedUsers')
+            ->findOrFail($id);
     }
 
     // 作成
