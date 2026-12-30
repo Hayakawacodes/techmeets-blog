@@ -3,6 +3,7 @@
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\LikeController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
@@ -31,6 +32,9 @@ Route::middleware('auth')->group(function () {
      // ★コメントの保存と削除（ログインが必要）
     Route::post('posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    // ★いいねと取り消しの切り替え（ログインが必要）
+    Route::post('posts/{post}/like', [LikeController::class, 'toggle'])->name('likes.toggle');
 
     // ★応援（投げ銭）：決済ページへ移動・決済後の完了ページ
     Route::post('/posts/{post}/support', [SupportController::class, 'create'])->name('supports.create');

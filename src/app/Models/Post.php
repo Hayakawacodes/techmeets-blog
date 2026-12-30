@@ -25,6 +25,12 @@ class Post extends Model
         return $this->hasMany(Comment::class);
     }
 
+    // この投稿にいいねしたユーザー（likes テーブルを通してつながる）
+    public function likedUsers()
+    {
+        return $this->belongsToMany(User::class, 'likes')->withTimestamps();
+    }
+
     // 画像を表示するためのURL（画像がなければ null）
     // バケットは非公開なので url() では見られない。30分だけ有効な署名付きURLを作る
     public function imageUrl(): ?string
