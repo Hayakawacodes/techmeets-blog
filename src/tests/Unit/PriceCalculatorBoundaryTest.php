@@ -42,4 +42,60 @@ class PriceCalculatorBoundaryTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->calculator->applyDiscount(1000, 101);
     }
+
+    // 境界値: 値段0（有効範囲の下限）
+    public function test_total_with_price_at_lower_boundary()
+    {
+        // 準備
+        $price = 0;
+        $quantity = 2;
+
+        // 実行
+        $result = $this->calculator->calculateTotal($price, $quantity);
+
+        // 検証
+        $this->assertSame(0, $result);
+    }
+
+    // 直前値: 値段-1（下限の1つ手前 → 無効）
+    public function test_total_with_price_below_lower_boundary()
+    {
+        // 準備
+        $price = -1;
+        $quantity = 2;
+
+        // 検証（例外は、実行する前に「発生するはず」と宣言しておく）
+        $this->expectException(\InvalidArgumentException::class);
+
+        // 実行
+        $this->calculator->calculateTotal($price, $quantity);
+    }
+
+    // 境界値: 個数0（有効範囲の下限）
+    public function test_total_with_quantity_at_lower_boundary()
+    {
+        // 準備
+        $price = 100;
+        $quantity = 0;
+
+        // 実行
+        $result = $this->calculator->calculateTotal($price, $quantity);
+
+        // 検証
+        $this->assertSame(0, $result);
+    }
+
+    // 直前値: 個数-1（下限の1つ手前 → 無効）
+    public function test_total_with_quantity_below_lower_boundary()
+    {
+        // 準備
+        $price = 100;
+        $quantity = -1;
+
+        // 検証（例外は、実行する前に「発生するはず」と宣言しておく）
+        $this->expectException(\InvalidArgumentException::class);
+
+        // 実行
+        $this->calculator->calculateTotal($price, $quantity);
+    }
 }
