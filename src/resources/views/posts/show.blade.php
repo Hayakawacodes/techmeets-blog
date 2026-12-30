@@ -13,6 +13,15 @@
 
     <div>{!! nl2br(e($post->content)) !!}</div>
 
+    {{-- いいねの数（誰でも見られる）と、ボタン（ログインしている人だけ） --}}
+    <p>いいね {{ $post->liked_users_count }}</p>
+    @auth
+    <form action="{{ route('likes.toggle', $post) }}" method="POST">
+        @csrf
+        <button type="submit">いいねする／取り消す</button>
+    </form>
+    @endauth
+
     {{-- 応援ボタン（ログインしている人だけ）。押すと Stripe の決済ページへ移動する --}}
     @auth
     <form action="{{ route('supports.create', $post) }}" method="POST">

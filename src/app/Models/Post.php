@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 class Post extends Model
 {
+    use HasFactory;
+
     // フォームから保存してよい項目
     protected $fillable = ['title', 'content', 'category', 'user_id', 'image_path'];
 
@@ -20,6 +23,12 @@ class Post extends Model
     public function comments()
     {
         return $this->hasMany(Comment::class);
+    }
+
+    // この投稿にいいねしたユーザー（likes テーブルを通してつながる）
+    public function likedUsers()
+    {
+        return $this->belongsToMany(User::class, 'likes')->withTimestamps();
     }
 
     // 画像を表示するためのURL（画像がなければ null）
