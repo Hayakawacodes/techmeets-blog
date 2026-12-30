@@ -47,4 +47,10 @@ class PriceCalculatorTest extends TestCase
 
         $this->calculator->applyDiscount(1000, 150);
     }
+
+    public function test_apply_discount_without_rounding_error()
+    {
+        $result = $this->calculator->applyDiscount(100, 90);
+        $this->assertSame(10, $result);
+    }
 }

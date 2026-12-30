@@ -22,6 +22,8 @@ class PriceCalculator
             throw new \InvalidArgumentException('Discount must be between 0 and 100');
         }
 
-        return (int) ($price * (1 - $discountPercent / 100));
+        $payPercent = 100 - $discountPercent;
+
+        return intdiv($price * $payPercent, 100);
     }
 }
